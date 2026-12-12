@@ -2,7 +2,7 @@
 // Keine Verbindung zur echten Datenbank. Daten liegen in localStorage unter „mock-db“.
 // Rolle wählen: ?rolle=admin (Standard, lädt die Start-Aufgaben hoch) oder ?rolle=theke. Admin-Login an der Theke: admin@demo.local, beliebiges Passwort.
 (() => {
-  const STORE = 'mock-db-v2', ADMIN = 'admin@demo.local', THEKE = 'theke@demo.local';
+  const STORE = 'mock-db-v3', ADMIN = 'admin@demo.local', THEKE = 'theke@demo.local';
   const role = new URLSearchParams(location.search).get('rolle') || 'admin';
   const uuid = () => crypto.randomUUID();
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } };
@@ -26,7 +26,14 @@
           erstellt_von: THEKE, created_at: t.toISOString() });
       }
     }
-    return { admins: [{ email: ADMIN }], studio: [], done: [], ausbuch_artikel: art, ausbuchungen: rows };
+    const ago = n => new Date(now - n * 864e5).toLocaleDateString('sv');
+    const supplies = [ // Nachkauf-Liste: Beispielbestände, damit Warnungen sichtbar sind
+      { id: 'stifte', name: 'Stifte (Check-in)', unit: 'Stk.', stock: 3, warn_at: 5, every_days: 60, last_bought: ago(50), note: '', sort: 1 },
+      { id: 'klebezettel-gross', name: 'Klebezettel groß', unit: 'Block', stock: 4, warn_at: 2, every_days: 60, last_bought: ago(20), note: '', sort: 2 },
+      { id: 'klebezettel-klein', name: 'Klebezettel klein', unit: 'Block', stock: 2, warn_at: 2, every_days: 60, last_bought: ago(40), note: '', sort: 3 },
+      { id: 'heftklammern', name: 'Heftklammern', unit: 'Packung', stock: 1, warn_at: 1, every_days: 90, last_bought: ago(95), note: '', sort: 4 },
+    ].map(r => ({ ...r, updated_at: now.toISOString() }));
+    return { admins: [{ email: ADMIN }], studio: [], done: [], ausbuch_artikel: art, ausbuchungen: rows, supplies };
   }
   const cmp = (a, b) => (a ?? '') < (b ?? '') ? -1 : (a ?? '') > (b ?? '') ? 1 : 0;
   const likeRe = p => new RegExp('^' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$');

@@ -9,7 +9,7 @@ const SUP_SEED = [
   { id: 'klebezettel-klein', name: 'Klebezettel klein', unit: 'Block', stock: null, warn_at: 2, every_days: 60, last_bought: null, note: '', sort: 3 },
   { id: 'heftklammern', name: 'Heftklammern', unit: 'Packung', stock: null, warn_at: 1, every_days: 90, last_bought: null, note: '', sort: 4 },
 ];
-const sup = { items: [], mode: '', note: '', started: false, queue: Promise.resolve() };
+const sup = { items: [], mode: '', note: '', noteAdmin: false, started: false, queue: Promise.resolve() }; // noteAdmin: Technik-Hinweis nur für Admins
 
 const supNum = v => v === '' || v == null || isNaN(+v) ? null : +v;
 const supFmt = v => v == null ? '–' : String(+(+v).toFixed(2)).replace('.', ',');
@@ -20,7 +20,7 @@ const supNorm = r => ({ id: r.id, name: r.name || 'Artikel', unit: r.unit || 'St
 function supStatus(it) {
   const s = { level: 0, badges: [], left: null };
   const add = (level, text) => { s.level = Math.max(s.level, level); s.badges.push([level, text]); };
-  if (it.stock == null) s.badges.push([0, 'Bestand zählen']);
+  if (it.stock == null) s.badges.push([1, 'Bitte zählen']); // orange, zählt aber nicht als „bald nachkaufen“
   else if (it.stock <= 0) add(2, 'leer');
   else if (it.warn_at != null && it.stock <= it.warn_at) add(1, 'bald leer');
   if (it.every_days && it.last_bought) {
@@ -49,11 +49,12 @@ async function supLoad() {
     const missing = /supplies|42P01|PGRST205/.test((error.code || '') + ' ' + (error.message || ''));
     if (sup.mode !== 'local') supLocal(); // lokaler Stand bleibt, solange die Datenbank nicht erreichbar ist
     sup.mode = 'local';
+    sup.noteAdmin = missing;
     sup.note = missing ? 'Die Nachkauf-Liste ist in der Datenbank noch nicht eingerichtet (Migration supabase/migrations/20261212_nachkauf.sql). Bis dahin wird sie nur auf diesem Gerät gespeichert.'
       : 'Keine Verbindung zur Datenbank – zeige den Stand dieses Geräts.';
     return;
   }
-  sup.mode = 'cloud'; sup.note = '';
+  sup.mode = 'cloud'; sup.note = ''; sup.noteAdmin = false;
   sup.items = data.map(supNorm); supSort(); supCache();
 }
 // Änderungen nacheinander hochschicken; schlägt etwas fehl: Hinweis + Stand neu laden
@@ -102,14 +103,14 @@ function supRow(it) {
 }
 views.nachkauf = function () {
   const st = sup.items.map(supStatus), n = l => st.filter(s => s.level === l).length;
-  const now = n(2), soon = n(1);
+  const now = n(2), soon = n(1), unk = sup.items.filter((it, i) => !st[i].level && it.stock == null).length;
+  const tile = (cls, k, v) => `<div class="pane ${cls}"><span class="pane-k">${k}</span><b class="big ${v ? '' : 'zero'}">${v}</b></div>`;
   const list = [...sup.items].sort((a, b) => supStatus(b).level - supStatus(a).level); // dringendste oben, sonst gespeicherte Reihenfolge
   return `<div class="page-head"><h2>Nachkauf</h2><div class="row"><button class="btn small ghost" data-sup-copy ${now + soon ? '' : 'disabled'}>Einkaufsliste kopieren</button>
       <button class="btn admin-only" data-sup-edit="">${UI_ICON.plus}Neuer Artikel</button></div></div>
-    ${sup.note ? `<div class="sup-note">${esc(sup.note)}</div>` : ''}
-    <div class="sup-sum"><div class="pane ${now ? 'now' : ''}"><span class="pane-k">Jetzt nachkaufen</span><b class="big">${now}</b></div>
-      <div class="pane ${soon ? 'soon' : ''}"><span class="pane-k">Bald</span><b class="big">${soon}</b></div>
-      <div class="pane"><span class="pane-k">Alles gut</span><b class="big">${sup.items.length - now - soon}</b></div></div>
+    ${sup.note && (!sup.noteAdmin || ui.admin) ? `<div class="sup-note">${esc(sup.note)}</div>` : ''}
+    <div class="sup-sum">${tile('now', '<span class="lg">Jetzt nachkaufen</span><span class="sh">Jetzt</span>', now)}${tile('soon', 'Bald', soon)}
+      ${tile('unk', '<span class="lg">Bestand unbekannt</span><span class="sh">Zählen</span>', unk)}${tile('ok', 'Alles gut', sup.items.length - now - soon - unk)}</div>
     <div class="list sup-list">${list.map(supRow).join('') || '<div class="empty">Noch keine Artikel. Admin: „Neuer Artikel“.</div>'}</div>
     <p class="meta sup-help">Bestand mit − / + anpassen, sobald etwas aufgebraucht ist. „Nachgekauft“ setzt den neuen Bestand und startet das Intervall neu.
       ${ui.admin ? '' : 'Artikel anlegen und ändern geht über den Admin-Login.'}</p>`;
