@@ -464,8 +464,8 @@ function dashRow(t, isNext = false) {
   const stripe = t.type === 'intervall' ? 'var(--red)' : SHIFTS[s]?.color || 'transparent';
   // Schicht-Aufgaben: „überfällig“ steht als Gruppen-Überschrift über der Liste, nur Intervall-Aufgaben sagen es selbst
   const late = over && since > 0 ? `<em class="sp-late">überfällig seit ${since} T.</em>` : '';
-  return `<div class="strip ${d ? 'done' : ''} ${ui.pick === t.id ? 'picked' : ''} ${isNext ? 'next' : ''}" data-pick="${t.id}" tabindex="0" role="button" aria-pressed="${ui.pick === t.id}" style="--stripe:${stripe}">
-    <span class="sp-tm ${/\d/.test(when) ? '' : 'txt'}">${when}</span><span class="sp-ti"><span class="tx">${esc(t.title)}</span>${late}</span>
+  return `<div class="strip ${d ? 'done' : ''} ${ui.pick === t.id ? 'picked' : ''} ${isNext ? 'next' : ''}" data-pick="${t.id}" style="--stripe:${stripe}">
+    <span class="sp-tm ${/\d/.test(when) ? '' : 'txt'}">${when}</span><button type="button" class="sp-ti" data-pick="${t.id}" aria-pressed="${ui.pick === t.id}"><span class="tx">${esc(t.title)}</span>${late}</button>
     <span class="sp-pl">${d ? `✓ ${timeOf(d)}` : esc(placeNames(t).join(' · '))}</span>
     <button class="check" data-toggle="${t.id}" aria-label="${d ? 'Wieder öffnen' : 'Erledigt'}">${d ? '✓' : ''}</button></div>`;
 }
@@ -690,7 +690,7 @@ const views = {
       <tr class="grp"><td colspan="2"><button type="button" class="grp-t" data-grp="${esc(g)}" aria-expanded="${!ui.closedGroups?.has(g)}"><span class="chev">▾</span>${esc(g)}<em>${ts.length}</em></button></td></tr>
       ${ts.map(t => `<tr style="--stripe:${stripeOf(t)}" data-win="${taskWin(t)}" data-q="${esc(t.title.toLowerCase())}"><td>${iconChip(t)}<b>${esc(t.title)}</b><span class="meta">${detail(t)}${ortOf(t)}</span></td>
       <td><button class="ib" data-edit="${t.id}" title="Bearbeiten" aria-label="${esc(t.title)} bearbeiten">${ED}</button><button class="ib del" data-del="${t.id}" title="Löschen" aria-label="${esc(t.title)} löschen">${DEL}</button></td></tr>`).join('')}</tbody>`).join('');
-    const zones = db.zones.map(z => `<tr><td><input data-zname="${z.id}" value="${esc(z.name)}"></td>
+    const zones = db.zones.map(z => `<tr><td><input data-zname="${z.id}" value="${esc(z.name)}" aria-label="Name des Bereichs"></td>
       <td><select data-zshift="${z.id}">${shiftOpts(z.shift)}</select></td></tr>`).join('');
     return `<div class="page-head"><h2>Verwaltung</h2><button class="btn" data-edit="">+ Neue Aufgabe</button></div>
       ${dataSection()}
