@@ -162,3 +162,9 @@
   .ab-row, .ab-sum, .pane { background: #fff; box-shadow: none; border-bottom: 1px solid #ccc; border-radius: 0; break-inside: avoid; }
   .ab-sum { position: static; }
 }
+
+/* Plus-Knöpfe gedeckt rot, kräftig rot erst bei Artikeln, die heute schon gebucht wurden. Minus bleibt bei 0 ausgegraut sichtbar. */
+.ab-pm.plus { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 35%, transparent); color: var(--red-text); }
+.ab-pm.plus:hover { background: color-mix(in srgb, var(--red) 22%, transparent); border-color: var(--red); }
+.ab-item.has .ab-pm.plus { background: var(--red); border-color: var(--red); color: #fff; }
+.ab-item.has .ab-pm.plus:hover { background: #c90017; border-color: #c90017; }
