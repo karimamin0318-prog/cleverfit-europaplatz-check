@@ -392,11 +392,60 @@
   addEventListener('resize', () => { if (open) { if (open.pop.classList.contains('sheet') !== sheetMq.matches) close(false); else place(open); } });
   document.addEventListener('scroll', e => { if (open && !open.pop.contains(e.target)) place(open); }, true);
 
+  // ---------- Zahlenfelder: eigene Pfeile rauf/runter + Mausrad ----------
+  // Felder, die schon eigene −/+ Knöpfe haben (Bestand in der Liste, Menge beim Ausbuchen), bleiben wie sie sind.
+  const NUM = 'input[type="number"]:not([data-native])';
+  function enhanceNum(el) {
+    if (el._num || el.closest('.ab-step, .sup-stock, .ui-pop')) return;
+    el._num = true;
+    const hadFocus = document.activeElement === el;
+    const wrap = document.createElement('span');
+    wrap.className = 'ui-num';
+    el.before(wrap); wrap.append(el);
+    wrap.insertAdjacentHTML('beforeend', `<span class="ui-num-btns" aria-hidden="true">
+      <button type="button" tabindex="-1" data-num="1" title="Mehr">${ICON_CHEV}</button>
+      <button type="button" tabindex="-1" data-num="-1" title="Weniger">${ICON_CHEV}</button></span>`);
+    let rep = 0;
+    const stop = () => { clearTimeout(rep); clearInterval(rep); rep = 0; };
+    wrap.querySelectorAll('[data-num]').forEach(b => {
+      b.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || el.disabled || el.readOnly) return;
+        e.preventDefault(); // Fokus bleibt, wo er ist
+        const dir = +b.dataset.num; stepNum(el, dir);
+        stop(); rep = setTimeout(() => { rep = setInterval(() => stepNum(el, dir), 70); }, 400); // gedrückt halten = schnell zählen
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, stop));
+    });
+    wrap.addEventListener('wheel', e => {
+      if (el.disabled || el.readOnly || !e.deltaY) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - (el._wT || 0) > 250) el._wS = 0;
+      el._wS = (el._wS || 0) + (e.deltaMode ? e.deltaY * 40 : e.deltaY); el._wT = now;
+      if (Math.abs(el._wS) < 40) return;
+      stepNum(el, el._wS < 0 ? 1 : -1); el._wS = 0; // Rad nach oben = mehr
+    }, { passive: false });
+    if (hadFocus) el.focus({ preventScroll: true });
+  }
+  function stepNum(el, dir) {
+    const before = el.value, st = el.getAttribute('step');
+    if (st === 'any' || !st) { // stepUp() geht bei step="any" nicht: dann in Einerschritten
+      const min = el.min !== '' ? +el.min : -Infinity, max = el.max !== '' ? +el.max : Infinity;
+      const n = el.value === '' ? Math.max(min, 0) : Math.round((+el.value + dir) * 1000) / 1000; // leer → bei 0 bzw. Minimum anfangen
+      el.value = String(Math.min(max, Math.max(min, n)));
+    } else {
+      try { dir > 0 ? el.stepUp() : el.stepDown(); } catch { return; }
+    }
+    if (el.value !== before) fire(el);
+  }
+
   // ---------- Automatisch auf alles anwenden, auch auf später gezeichnete Bereiche ----------
   const scan = root => {
     if (root.nodeType !== 1) return;
     if (root.matches(SEL)) enhance(root);
     root.querySelectorAll(SEL).forEach(enhance);
+    if (root.matches(NUM)) enhanceNum(root);
+    root.querySelectorAll(NUM).forEach(enhanceNum);
   };
   new MutationObserver(muts => {
     for (const m of muts) m.addedNodes.forEach(scan);

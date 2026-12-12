@@ -109,3 +109,21 @@ dialog label > .ui-pick, .field > .ui-pick { margin-top: 6px; }
 
 @media (prefers-reduced-motion: reduce) { .ui-panel, .ui-pop.sheet, .ui-pop.sheet .ui-panel { animation: none; } .ui-ico { transition: none; } }
 @media print { .ui-pop { display: none !important; } .ui-trigger { border: 0; padding: 0; min-height: 0; } .ui-ico { display: none; } }
+
+/* --- Zahlenfelder: eigene Pfeile statt Browser-Pfeilen --- */
+.ui-num { position: relative; display: inline-block; vertical-align: middle; max-width: 100%; }
+:is(dialog label, .field, .ed-form, .admin-sec label) > .ui-num { display: block; width: 100%; }
+dialog label > .ui-num, .field > .ui-num { margin-top: 6px; }
+.ed-form label > .ui-num { margin-top: 4px; }
+.ui-num > input { margin-top: 0 !important; width: 100%; padding-right: 38px !important; -moz-appearance: textfield; appearance: textfield; }
+.ui-num > input::-webkit-outer-spin-button, .ui-num > input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ui-num-btns { position: absolute; top: 4px; bottom: 4px; right: 4px; display: flex; flex-direction: column; gap: 2px; width: 28px; }
+.ui-num-btns button { flex: 1; display: grid; place-items: center; min-height: 0; padding: 0; background: transparent; border: 0; border-radius: var(--r-xs, 4px); color: var(--muted); cursor: pointer; transition: background-color var(--t-fast), color var(--t-fast); }
+.ui-num-btns button:hover { background: var(--card2); color: var(--black); }
+:root[data-theme="dark"] .ui-num-btns button:hover { background: rgba(255,255,255,.08); }
+.ui-num-btns button:active { background: var(--red-tint); color: var(--red-text); }
+.ui-num-btns .ui-ico { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2.4; }
+.ui-num-btns button:first-child .ui-ico { transform: rotate(180deg); }
+.ui-num:focus-within .ui-num-btns button { color: var(--black); }
+.ui-num:has(input:disabled) .ui-num-btns { opacity: .4; pointer-events: none; }
+@media print { .ui-num-btns { display: none; } }
