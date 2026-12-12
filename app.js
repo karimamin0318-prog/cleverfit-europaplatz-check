@@ -448,13 +448,22 @@ const HL_FILTER = `<filter id="hlOutline" x="-20%" y="-20%" width="140%" height=
   <feFlood class="hl-flood" flood-color="#111"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
 
 const placeNames = t => [...new Set(taskMarkers(t).map(m => m.name)), ...(t.type === 'zone' ? [t.zoneId] : t.zoneIds || []).map(id => db.zones.find(z => z.id === id)?.name)].filter(Boolean);
+// Dashboard-Liste: fällige Intervall-Aufgaben, dann überfällige Schicht-Aufgaben gesammelt unter einer Überschrift, dann der Rest
+function dashRows(imp, todo, next) {
+  const row = t => dashRow(t, t === next), over = todo.filter(isOverdue), rest = todo.filter(t => !isOverdue(t));
+  const grp = (txt, n, cls = '') => `<div class="grp-h ${cls}">${txt} <span>${n}</span></div>`;
+  if (!over.length) return [...imp, ...todo].map(row).join('');
+  return imp.map(row).join('') + grp('Überfällig', over.length, 'late') + over.map(row).join('')
+    + (rest.length ? grp('Jetzt und später', rest.length) + rest.map(row).join('') : '');
+}
 function dashRow(t, isNext = false) {
   const d = doneAt(t), s = taskShift(t);
   const since = t.type === 'intervall' ? dueSince(t) : 0;
   const over = t.type === 'intervall' ? !d && since > 0 : isOverdue(t);
   const when = t.type === 'intervall' ? 'Intervall' : t.hourly ? 'Stündl.' : hm(t.time || t.from || SHIFTS[s]?.from || '') || '–';
   const stripe = t.type === 'intervall' ? 'var(--red)' : SHIFTS[s]?.color || 'transparent';
-  const late = over ? `<em class="sp-late">${since > 0 ? `überfällig seit ${since} T.` : 'überfällig'}</em>` : '';
+  // Schicht-Aufgaben: „überfällig“ steht als Gruppen-Überschrift über der Liste, nur Intervall-Aufgaben sagen es selbst
+  const late = over && since > 0 ? `<em class="sp-late">überfällig seit ${since} T.</em>` : '';
   return `<div class="strip ${d ? 'done' : ''} ${ui.pick === t.id ? 'picked' : ''} ${isNext ? 'next' : ''}" data-pick="${t.id}" tabindex="0" role="button" aria-pressed="${ui.pick === t.id}" style="--stripe:${stripe}">
     <span class="sp-tm ${/\d/.test(when) ? '' : 'txt'}">${when}</span><span class="sp-ti"><span class="tx">${esc(t.title)}</span>${late}</span>
     <span class="sp-pl">${d ? `✓ ${timeOf(d)}` : esc(placeNames(t).join(' · '))}</span>
@@ -520,8 +529,9 @@ function timeRange() {
 function applyRange() {
   const [a, b] = ui.range, tr = $('#tr'), all = a === TR.min && b === TR.max; if (!tr) return;
   Object.assign(tr.querySelector('.tr-win').style, { left: trPct(a) + '%', width: trPct(b) - trPct(a) + '%' });
-  let n = 0; const rows = document.querySelectorAll('tr[data-win]');
-  rows.forEach(r => { const [f, e] = r.dataset.win.split(',').map(Number), on = all || (f === e ? f >= a && f < b : e > a && f < b); r.hidden = !on; n += on; });
+  let n = 0; const rows = document.querySelectorAll('tr[data-win]'), q = (ui.q || '').trim().toLowerCase();
+  rows.forEach(r => { const [f, e] = r.dataset.win.split(',').map(Number), on = (all || (f === e ? f >= a && f < b : e > a && f < b)) && (!q || r.dataset.q.includes(q)); r.hidden = !on; n += on; });
+  document.querySelectorAll('.grp-b').forEach(g => { g.hidden = !g.querySelector('tr[data-win]:not([hidden])'); }); // leere Gruppen ausblenden
   tr.querySelectorAll('[data-trshift]').forEach(x => { const [f, e] = SHIFT_TIMES.wt[x.dataset.trshift].map(mins); x.classList.toggle('on', f === a && e === b); });
   tr.querySelector('.tr-label').textContent = `${trHM(a)}–${trHM(b)} · ${n} von ${rows.length}`;
 }
@@ -551,6 +561,14 @@ function applyRange() {
   });
   document.addEventListener('pointerup', () => { drag = null; });
 }
+// Verwaltung: Suche und Gruppen auf-/zuklappen, ohne Neuzeichnen (Scrollposition bleibt)
+document.addEventListener('input', e => { if (e.target.id === 'taskSearch') { ui.q = e.target.value; applyRange(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-grp]'); if (!b) return;
+  const g = b.dataset.grp, set = ui.closedGroups ??= new Set(), closed = !set.has(g);
+  closed ? set.add(g) : set.delete(g);
+  b.closest('.grp-b').classList.toggle('closed', closed); b.setAttribute('aria-expanded', !closed);
+});
 
 const views = {
   dashboard() {
@@ -588,7 +606,7 @@ const views = {
           ? `<b class="imp-t">${esc(imp[0].title)}</b><span class="pane-k">${imp.length > 1 ? `+ ${imp.length - 1} weitere · ` : ''}heute fällig</span>`
           : '<b class="imp-t muted">Nichts fällig</b>'}</div></div>
       <section class="b-list">${zone ? `<div class="list-head"><button class="btn small ghost" data-zone="${zone.id}">← Alle To-dos</button><b>${esc(zone.name)}</b></div>` : ''}
-        <div class="list">${[...imp, ...todo].map(t => dashRow(t, t === next)).join('') || `<div class="empty">${empty}</div>`}</div>
+        <div class="list">${dashRows(imp, todo, next) || `<div class="empty">${empty}</div>`}</div>
         <details class="done-box" ${ui.doneOpen ? 'open' : ''}><summary>Erledigt (${done.length})</summary>
           <div class="list">${done.map(t => dashRow(t)).join('') || '<div class="empty">Noch nichts erledigt.</div>'}</div></details></section>
       <section class="pane b-map"><div class="pane-h"><span class="pane-k">Übersichtsplan</span><span class="grow"></span>${markerToggle()}</div>
@@ -601,12 +619,15 @@ const views = {
       .sort(byTime);
     const seg = Object.entries(SHIFTS).filter(([k]) => k !== 'mittel' || mittelActive()).map(([k, s]) =>
       `<button data-shift="${k}" class="${k === ui.shift ? 'active' : ''}">${s.name} <small>${hm(s.from)}–${hm(s.to)}</small></button>`).join('');
-    const rows = list.map(t => {
-      const when = whenText(t) ? `<span class="badge">${whenText(t)}</span>` : '';
-      const over = isOverdue(t);
-      return taskRow(t, when + (over ? '<span class="badge red">überfällig</span>' : ''), over);
-    }).join('');
-    return `${dayBanner()}<div class="seg">${seg}</div>${progress(list)}<div class="list">${rows || '<div class="empty">Keine Aufgaben für diese Schicht.</div>'}</div>`;
+    // Überfällige stehen gesammelt oben unter einer Überschrift, statt jede Zeile mit eigenem roten Schild
+    const row = t => taskRow(t, whenText(t) ? `<span class="badge">${whenText(t)}</span>` : '', isOverdue(t));
+    const over = list.filter(isOverdue), rest = list.filter(t => !isOverdue(t));
+    const grp = (txt, n, cls = '') => `<div class="grp-h ${cls}">${txt} <span>${n}</span></div>`;
+    const rows = over.length ? grp('Überfällig', over.length, 'late') + over.map(row).join('') + (rest.length ? grp('Jetzt und später', rest.length) + rest.map(row).join('') : '')
+      : list.map(row).join('');
+    const n = list.filter(doneAt).length;
+    return `${dayBanner()}<div class="seg">${seg}</div><div class="prog-l"><span>${SHIFTS[ui.shift].name}</span><span><b>${n} von ${list.length}</b> erledigt</span></div>
+      ${progress(list)}<div class="list">${rows || '<div class="empty">Keine Aufgaben für diese Schicht.</div>'}</div>`;
   },
 
   intervall() {
@@ -655,13 +676,25 @@ const views = {
     };
     const order = { schicht: 0, intervall: 1, zone: 2 };
     const stripeOf = t => t.type === 'intervall' ? 'var(--red)' : SHIFTS[taskShift(t)]?.color || 'transparent';
-    const tasks = [...db.tasks].sort((a, b) => order[a.type] - order[b.type]).map(t => `<tr style="--stripe:${stripeOf(t)}" data-win="${taskWin(t)}"><td>${iconChip(t)}<b>${esc(t.title)}</b><div class="meta">${where(t)}${ortOf(t)}</div></td>
-      <td><button class="btn small ghost" data-edit="${t.id}">Bearbeiten</button> <button class="btn small ghost" data-del="${t.id}">Löschen</button></td></tr>`).join('');
+    // Gruppen nach Schicht und Tagesart (zum Zuklappen); in der Zeile steht dann nur noch Uhrzeit und Ort
+    const SORT_SHIFT = { frueh: 0, mittel: 1, spaet: 2 }, SORT_DAYS = { '': 0, wt: 1, we: 2 };
+    const groupOf = t => t.type === 'intervall' ? ['Intervall', 90] : t.type === 'zone' ? ['Putzbereiche', 95] : t.hourly ? ['Stündlich' + (DAYS[t.days] || ''), 80 + SORT_DAYS[t.days || '']]
+      : [SHIFTS[t.shift].name + (DAYS[t.days] || ''), SORT_SHIFT[t.shift] * 10 + SORT_DAYS[t.days || '']];
+    const detail = t => t.type === 'schicht' ? (t.time ? hm(t.time) : t.from ? `${hm(t.from)}–${hm(t.to)}` : t.hourly ? 'ganze Öffnungszeit' : 'ganze Schicht') : where(t);
+    const groups = new Map();
+    [...db.tasks].sort((a, b) => groupOf(a)[1] - groupOf(b)[1] || order[a.type] - order[b.type]).forEach(t => {
+      const [g] = groupOf(t); groups.has(g) || groups.set(g, []); groups.get(g).push(t); });
+    const ED = '<svg class="glyph" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+    const DEL = '<svg class="glyph" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+    const tasks = [...groups].map(([g, ts]) => `<tbody class="grp-b ${ui.closedGroups?.has(g) ? 'closed' : ''}" data-g="${esc(g)}">
+      <tr class="grp"><td colspan="2"><button type="button" class="grp-t" data-grp="${esc(g)}" aria-expanded="${!ui.closedGroups?.has(g)}"><span class="chev">▾</span>${esc(g)}<em>${ts.length}</em></button></td></tr>
+      ${ts.map(t => `<tr style="--stripe:${stripeOf(t)}" data-win="${taskWin(t)}" data-q="${esc(t.title.toLowerCase())}"><td>${iconChip(t)}<b>${esc(t.title)}</b><span class="meta">${detail(t)}${ortOf(t)}</span></td>
+      <td><button class="ib" data-edit="${t.id}" title="Bearbeiten" aria-label="${esc(t.title)} bearbeiten">${ED}</button><button class="ib del" data-del="${t.id}" title="Löschen" aria-label="${esc(t.title)} löschen">${DEL}</button></td></tr>`).join('')}</tbody>`).join('');
     const zones = db.zones.map(z => `<tr><td><input data-zname="${z.id}" value="${esc(z.name)}"></td>
       <td><select data-zshift="${z.id}">${shiftOpts(z.shift)}</select></td></tr>`).join('');
     return `<div class="page-head"><h2>Verwaltung</h2><button class="btn" data-edit="">+ Neue Aufgabe</button></div>
       ${dataSection()}
-      <div class="admin-sec"><div class="tasks-head"><h3>Aufgaben</h3>${timeRange()}</div><table>${tasks}</table></div>
+      <div class="admin-sec"><div class="tasks-head"><h3>Aufgaben</h3><input type="search" id="taskSearch" class="srch" placeholder="Aufgabe suchen …" aria-label="Aufgabe suchen" value="${esc(ui.q || '')}">${timeRange()}</div><table>${tasks}</table></div>
       <div class="admin-sec"><div class="row" style="justify-content:space-between"><h3>Putzbereiche & Schicht</h3>
         <button class="btn small" data-tab="layout">Layout-Editor öffnen</button></div><table>${zones}</table></div>
       <div class="admin-sec"><h3>Zusätzliche Feiertage / Wochenend-Tage</h3>

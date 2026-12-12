@@ -651,3 +651,65 @@ dialog label.chk input { width: auto; display: inline; margin: 0; }
   .map .zone.hl { animation: none; }
   .progress div { transition: none; }
 }
+
+/* --- Übersichtlichkeit (visuelle Analyse 12/2026) --- */
+/* Schichten + Dashboard: überfällige Aufgaben gesammelt unter einer Überschrift */
+.grp-h { display: flex; align-items: center; gap: 8px; margin: 14px 2px 0; font: 700 15px var(--font); color: var(--muted); }
+.grp-h:first-child { margin-top: 2px; }
+.grp-h span { padding: 3px 9px; border-radius: var(--r-pill); background: var(--card2); color: var(--black); font-size: 12px; font-variant-numeric: tabular-nums; }
+.grp-h.late { color: var(--red-text); }
+.grp-h.late span { background: var(--red-tint); color: var(--red-text); }
+.prog-l { display: flex; justify-content: space-between; gap: 12px; margin: 16px 2px 7px; font-size: 14px; color: var(--muted); }
+.prog-l b { color: var(--black); font-variant-numeric: tabular-nums; }
+.prog-l + .progress { margin-top: 0; }
+
+/* Verwaltung: Aufgaben in Gruppen, Suche, Symbolknöpfe */
+.srch { flex: none; width: 210px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line-strong); font: 500 14px var(--font); }
+.admin-sec tr.grp td { padding: 0; background: var(--card2); }
+.admin-sec tr.grp:hover td { background: var(--card2); }
+.grp-t { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 22px; border: 0; background: none; color: var(--black); font: 700 14px var(--font); text-align: left; cursor: pointer; }
+.grp-t em { font-style: normal; font-weight: 600; color: var(--muted); }
+.grp-t .chev { color: var(--muted); font-size: 12px; transition: transform var(--t-fast); }
+.grp-b.closed .chev { transform: rotate(-90deg); }
+.grp-b.closed tr:not(.grp) { display: none; }
+.admin-sec tbody tr:not(.grp) td { padding-top: 8px; padding-bottom: 8px; }
+.admin-sec td > .meta { display: inline; margin: 0 0 0 10px; font-size: 13.5px; }
+.ib { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-left: 6px; border: 1px solid var(--line); border-radius: var(--r-sm); background: transparent; color: var(--muted); cursor: pointer; transition: border-color var(--t-fast), background-color var(--t-fast), color var(--t-fast); }
+.ib .glyph { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ib:hover { border-color: var(--line-strong); color: var(--black); }
+.ib.del { color: var(--red-text); }
+.ib.del:hover { border-color: color-mix(in srgb, var(--red) 40%, transparent); background: var(--red-tint); }
+.ib:focus-visible, .grp-t:focus-visible { outline: none; box-shadow: var(--focus); }
+
+/* Putzplan: Legende als schmale Leiste über der Karte, Karte größer */
+@media (min-width: 1101px) {
+  .pp { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); grid-template-rows: auto minmax(0, 1fr); }
+  .pp-legend { grid-column: 1; grid-row: 1; flex-direction: row; align-items: center; gap: 18px; padding: 11px 18px; }
+  .pp-legend .legend { flex-direction: row; gap: 18px; margin: 0; }
+  .pp-map { grid-column: 1; grid-row: 2; }
+  .pp-detail { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* Tablet hochkant: Aufgabenliste vor dem Übersichtsplan, Plan so hoch wie nötig */
+@media (max-width: 1100px) {
+  .board { grid-template-areas: "sign" "stats" "list" "map"; }
+  .b-map { height: auto; } .b-map .map-fill .map { height: auto; }
+  .pp { align-content: start; }
+  .pp-legend { flex-direction: row; align-items: center; gap: 18px; padding: 11px 18px; } .pp-legend .legend { margin: 0; }
+  .pp-map { height: auto; } .pp-map .map-fill .map { height: auto; }
+}
+
+/* Handy: Bereiche als feste Leiste unten mit Symbol und Text */
+@media (max-width: 640px) {
+  .side { justify-content: space-between; }
+  .side .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 0; justify-content: space-around; padding: 5px 2px calc(8px + env(safe-area-inset-bottom)); background: var(--side-bg); border-top: 1px solid var(--side-line); }
+  .side .tabs button { flex: 1 1 0; min-width: 0; width: auto; min-height: 52px; flex-direction: column; justify-content: center; gap: 3px; padding: 4px 0; }
+  .side .tabs button span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 600 10.5px/1.1 var(--font); }
+  .side .tabs button.active { background: transparent; box-shadow: none; }
+  .side .tabs button.active .glyph { color: var(--red); }
+  .side .tabs .nav-count { left: calc(50% + 2px); top: 1px; }
+  body.admin .side .tabs { padding-left: 0; padding-right: 0; } body.admin .side .tabs button span { font-size: 9px; letter-spacing: -.2px; text-overflow: clip; } /* 8 Bereiche: etwas kleiner, damit die Wörter passen */
+  main { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+  .admin-sec td > .meta { display: block; margin: 3px 0 0; }
+  .srch { width: 100%; }
+}
