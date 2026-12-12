@@ -24,6 +24,8 @@
 .ab-who-k .glyph { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
 .ab-chip { min-height: 40px; padding: 6px 16px; border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--card); color: inherit; font-weight: 600; cursor: pointer; transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast); }
 .ab-chip:hover { border-color: var(--muted); }
+.ab-chip, .ab-body, .ab-row .meta { overflow-wrap: anywhere; } /* lange Namen ohne Leerzeichen brechen um statt die Seite zu verbreitern */
+.ab-chip { max-width: 100%; }
 .ab-chip.active { background: var(--black); color: var(--card); border-color: var(--black); }
 .ab-who input { width: 170px; border-style: dashed; border-radius: var(--r-pill); padding: 6px 14px; }
 .ab-who.ab-shake { animation: ab-shake var(--t) var(--ease); box-shadow: 0 0 0 2px var(--red), var(--shadow-sm); }
