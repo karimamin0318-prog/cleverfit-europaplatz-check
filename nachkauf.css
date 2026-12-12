@@ -1,0 +1,70 @@
+/* Nachkauf: Verbrauchsmaterial mit Bestand, Intervall und Warnungen.
+   Baut auf dem Design-System v2 in styles.css auf (Tokens --warn, --red-tint, --r, --elev …). Gelb/Orange = bald, Rot = jetzt. */
+
+/* Zahl am Menüpunkt */
+.nav-count { position: absolute; left: 25px; top: 5px; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center;
+  background: var(--red); color: #fff; font: 700 11px/1 var(--font); font-style: normal; border-radius: var(--r-pill); box-shadow: 0 0 0 2px var(--side-bg); }
+.nav-count.soon { background: var(--warn); }
+
+/* Dashboard-Warnleiste */
+.sup-alert { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 14px; padding: 10px 16px 10px 14px; border: 0; border-left: 4px solid var(--warn);
+  border-radius: var(--r-lg); background: var(--card); box-shadow: var(--elev); color: var(--black); font: 500 var(--fs) var(--font); text-align: left; cursor: pointer;
+  transition: background-color var(--t-fast), box-shadow var(--t-fast); }
+.sup-alert:hover { background: var(--card2); }
+.sup-alert:focus-visible { outline: none; box-shadow: var(--focus), var(--elev); }
+.sup-alert.now { border-left-color: var(--red); }
+.sup-alert .sa-k { flex: none; font: 600 12.5px/1 var(--font); padding: 5px 10px; border-radius: var(--r-pill); background: var(--warn-tint); color: var(--warn);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 30%, transparent); }
+.sup-alert.now .sa-k { background: var(--red-tint); color: var(--red-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--red) 25%, transparent); }
+.sup-alert .sa-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.sup-alert .sa-t b { font-weight: 700; color: var(--black); }
+.sup-alert .sa-go { flex: none; font: 600 var(--fs-sm) var(--font); color: var(--muted); }
+
+/* Bereich „Nachkauf“ */
+.page-head > .row { align-items: center; }
+.sup-note { background: var(--warn-tint); color: var(--black); border-left: 4px solid var(--warn); border-radius: var(--r); padding: 11px 14px; margin-bottom: 16px; font-size: 14px; font-weight: 500; }
+.sup-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.sup-sum .pane.now { box-shadow: inset 0 3px 0 var(--red), var(--elev); }
+.sup-sum .pane.now .big { color: var(--red-text); }
+.sup-sum .pane.soon { box-shadow: inset 0 3px 0 var(--warn), var(--elev); }
+.sup-sum .pane.soon .big { color: var(--warn); }
+.badge.amber { background: var(--warn-tint); color: var(--warn); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 30%, transparent); }
+
+.sup { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 18px; background: var(--card); padding: 12px 16px 12px 14px;
+  border-left: 4px solid transparent; border-radius: var(--r); box-shadow: var(--elev); }
+.sup.soon { border-left-color: var(--warn); }
+.sup.now { border-left-color: var(--red); }
+.sup-name { font: 700 var(--fs-md) var(--font); }
+.sup .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; }
+.sup .meta .badge { margin: 0; }
+
+.sup-stock { display: flex; align-items: stretch; background: var(--card2); border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.sup-step { width: 44px; min-height: 48px; border: 0; background: transparent; color: var(--black); font: 600 22px/1 var(--font); cursor: pointer; transition: background-color var(--t-fast); }
+.sup-step:hover { background: var(--line); }
+.sup-step:focus-visible { outline: none; box-shadow: inset var(--focus); }
+.sup-val { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 4px; min-width: 68px; background: var(--card);
+  box-shadow: inset 1px 0 var(--line), inset -1px 0 var(--line); }
+.sup-val input { width: 60px; border: 0; background: transparent; color: inherit; text-align: center; font: 800 24px/1.1 var(--cond); font-variant-numeric: tabular-nums; padding: 0; -moz-appearance: textfield; appearance: textfield; }
+.sup-val input::-webkit-outer-spin-button, .sup-val input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sup-val input:focus { outline: none; border-radius: var(--r-xs); box-shadow: var(--focus); }
+.sup-val small { font: 500 11px var(--font); color: var(--muted); }
+.sup.now .sup-val input { color: var(--red-text); }
+
+.sup-act { display: flex; gap: 8px; }
+.sup-act .btn, .page-head .btn { gap: 6px; }
+.sup-act .glyph, .page-head .btn .glyph { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.btn[disabled] { opacity: .45; cursor: default; pointer-events: none; }
+.sup-help { margin-top: 14px; }
+#supEditForm .row .grow { flex: 1; }
+
+@media (max-width: 800px) {
+  .sup { grid-template-columns: minmax(0, 1fr) auto; }
+  .sup-act { grid-column: 1 / -1; }
+  .sup-alert .sa-go { display: none; }
+}
+@media (max-width: 640px) {
+  .page-head { flex-wrap: wrap; }
+  .sup-sum { gap: 8px; }
+  .sup { grid-template-columns: 1fr; }
+  .sup-stock { justify-self: start; }
+}
