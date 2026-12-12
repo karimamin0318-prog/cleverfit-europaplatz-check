@@ -1500,7 +1500,7 @@ async function cloudLoad() {
   localStorage.setItem(KEY, JSON.stringify(db));
 }
 // Änderungen anderer Geräte übernehmen (Live + jede Minute als Sicherheitsnetz)
-const quiet = () => !document.querySelector('dialog[open]') && ui.tab !== 'admin' && ui.tab !== 'layout' && !drag;
+const quiet = () => !document.querySelector('dialog[open]') && ui.tab !== 'admin' && ui.tab !== 'layout' && !drag && !window.uiPicker?.isOpen();
 let refreshTimer;
 function refresh() {
   clearTimeout(refreshTimer);
