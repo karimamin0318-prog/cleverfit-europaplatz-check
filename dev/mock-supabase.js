@@ -103,6 +103,12 @@
           signOut: async () => { user = null; return {}; },
         },
         from: t => wrap(new Query(t, user)),
+        rpc: async (fn, a) => { // nur supply_step (Nachkauf − / +)
+          await new Promise(r => setTimeout(r, 40));
+          const r = fn === 'supply_step' && user && db.supplies.find(x => x.id === a.p_id);
+          if (!r) return { data: null, error: { code: 'PGRST202', message: 'function not found' } };
+          r.stock = Math.max(0, (r.stock ?? 0) + a.p_delta); persist(); notify('supplies'); return { data: r.stock, error: null };
+        },
         channel: () => { const ch = { on: (_, o, cb) => (listeners.push({ table: o.table, cb }), ch), subscribe: () => ch }; return ch; },
       };
     },

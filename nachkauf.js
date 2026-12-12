@@ -32,6 +32,13 @@ function supStatus(it) {
   }
   return s;
 }
+{ // Selbsttest der Warnregeln (meldet sich nur in der Konsole, wenn etwas nicht stimmt)
+  const ago = n => new Date(Date.parse(today() + 'T12:00Z') - n * 864e5).toISOString().slice(0, 10);
+  const lv = it => supStatus({ stock: null, warn_at: null, every_days: null, last_bought: null, ...it }).level;
+  console.assert(lv({}) === 0 && lv({ stock: 0 }) === 2 && lv({ stock: 2, warn_at: 2 }) === 1 && lv({ stock: 3, warn_at: 2 }) === 0, 'Nachkauf: Bestandsregel');
+  console.assert(lv({ stock: 9, every_days: 60, last_bought: ago(61) }) === 2 && lv({ stock: 9, every_days: 60, last_bought: ago(60) }) === 2
+    && lv({ stock: 9, every_days: 60, last_bought: ago(55) }) === 1 && lv({ stock: 9, every_days: 60, last_bought: ago(10) }) === 0, 'Nachkauf: Intervallregel');
+}
 // Alle Artikel mit Handlungsbedarf, dringendste zuerst
 const supAlerts = () => sup.items.map(it => [it, supStatus(it)]).filter(([, s]) => s.level).sort((a, b) => b[1].level - a[1].level);
 
@@ -71,6 +78,20 @@ function supSetStock(id, stock, extra = {}) {
   supPush(() => sb.from('supplies').update({ stock: it.stock, ...extra, updated_at: new Date().toISOString() }).eq('id', id));
   supRefreshView();
 }
+// − / +: als Differenz an die Datenbank, damit zwei Geräte gleichzeitig zählen können, ohne sich zu überschreiben
+function supStep(id, delta) {
+  const it = sup.items.find(x => x.id === id);
+  if (!it || (delta < 0 && !(it.stock > 0))) return; // bei „?“ oder 0 kein Minus: sonst stünde fälschlich „leer“ da
+  it.stock = Math.max(0, (it.stock ?? 0) + delta);
+  supPush(async () => {
+    const r = await sb.rpc('supply_step', { p_id: id, p_delta: delta });
+    // shortcut: Funktion fehlt, bis supabase/migrations/20261213_audit.sql eingespielt ist; dann wie früher den ganzen Wert schreiben
+    if (r.error?.code === 'PGRST202') return sb.from('supplies').update({ stock: it.stock, updated_at: new Date().toISOString() }).eq('id', id);
+    if (!r.error && r.data != null) it.stock = +r.data;
+    return r;
+  });
+  supRefreshView();
+}
 function supSaveItem(it) {
   const i = sup.items.findIndex(x => x.id === it.id);
   if (i < 0) sup.items.push(it); else sup.items[i] = it;
@@ -95,7 +116,7 @@ function supRow(it) {
     <div class="sup-body"><b class="sup-name">${esc(it.name)}</b>
       <div class="meta">${s.badges.map(supBadge).join('')}${plan}${warn}${it.note ? ` · ${esc(it.note)}` : ''}</div></div>
     <div class="sup-stock" role="group" aria-label="Bestand ${esc(it.name)}">
-      <button class="sup-step" data-sup-step="-1" data-sup="${esc(it.id)}" aria-label="Eins weniger">−</button>
+      <button class="sup-step" data-sup-step="-1" data-sup="${esc(it.id)}" aria-label="Eins weniger" ${it.stock > 0 ? '' : 'disabled'}>−</button>
       <label class="sup-val"><input type="number" min="0" step="1" inputmode="numeric" data-sup-stock="${esc(it.id)}" value="${it.stock ?? ''}" placeholder="?" aria-label="Bestand"><small>${esc(it.unit)}</small></label>
       <button class="sup-step" data-sup-step="1" data-sup="${esc(it.id)}" aria-label="Eins mehr">+</button></div>
     <div class="sup-act"><button class="btn small ${s.level ? '' : 'ghost'}" data-sup-buy="${esc(it.id)}">${UI_ICON.check}Nachgekauft</button>
@@ -196,7 +217,7 @@ $('#supDel').onclick = () => {
 $('#view').addEventListener('click', e => {
   const el = e.target.closest('[data-sup-step],[data-sup-buy],[data-sup-edit],[data-sup-copy]'); if (!el) return;
   const d = el.dataset;
-  if (d.supStep) { const it = sup.items.find(x => x.id === d.sup); supSetStock(it.id, (it.stock ?? 0) + +d.supStep); }
+  if (d.supStep) supStep(d.sup, +d.supStep);
   else if (d.supBuy) supOpenBuy(d.supBuy);
   else if (d.supEdit !== undefined) { if (ui.admin) supOpenEdit(d.supEdit); }
   else if (d.supCopy !== undefined) {
