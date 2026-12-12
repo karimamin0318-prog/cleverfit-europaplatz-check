@@ -126,4 +126,11 @@ dialog label > .ui-num, .field > .ui-num { margin-top: 6px; }
 .ui-num-btns button:first-child .ui-ico { transform: rotate(180deg); }
 .ui-num:focus-within .ui-num-btns button { color: var(--black); }
 .ui-num:has(input:disabled) .ui-num-btns { opacity: .4; pointer-events: none; }
+/* Handy/Touch: zwei große Tasten nebeneinander (runter links, rauf rechts) */
+@media (pointer: coarse) {
+  .ui-num > input { padding-right: 94px !important; }
+  .ui-num-btns { flex-direction: row-reverse; gap: 4px; width: 86px; }
+  .ui-num-btns button { background: var(--card2); border-radius: var(--r-sm); }
+  .ui-num-btns .ui-ico { width: 18px; height: 18px; }
+}
 @media print { .ui-num-btns { display: none; } }
