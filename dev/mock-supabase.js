@@ -2,7 +2,7 @@
 // Keine Verbindung zur echten Datenbank. Daten liegen in localStorage unter „mock-db“.
 // Rolle wählen: ?rolle=admin (Standard, lädt die Start-Aufgaben hoch) oder ?rolle=theke. Admin-Login an der Theke: admin@demo.local, beliebiges Passwort.
 (() => {
-  const STORE = 'mock-db', ADMIN = 'admin@demo.local', THEKE = 'theke@demo.local';
+  const STORE = 'mock-db-v2', ADMIN = 'admin@demo.local', THEKE = 'theke@demo.local';
   const role = new URLSearchParams(location.search).get('rolle') || 'admin';
   const uuid = () => crypto.randomUUID();
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } };
@@ -12,15 +12,16 @@
   const notify = table => setTimeout(() => listeners.filter(l => l.table === table).forEach(l => l.cb({})), 50);
 
   function seed() {
-    const art = ['Natural Power Syrup', 'Body Lab Syrup', 'Body Lab Whey Protein', 'Body Lab Complex Protein', 'Kaffee', 'Espresso', 'Barista']
-      .map((name, i) => ({ id: uuid(), name, einheit: 'Stk.', aktiv: true, sort: (i + 1) * 10, created_at: new Date().toISOString() }));
+    const art = [['Natural Power Syrup', 'syrup'], ['Body Lab Syrup', 'syrup'], ['Body Lab Whey Protein', 'shaker'], ['Body Lab Complex Protein', 'tub'], ['Kaffee', 'coffee'], ['Espresso', 'espresso'], ['Barista', 'milk']]
+      .map(([name, icon], i) => ({ id: uuid(), name, icon, einheit: 'Stk.', aktiv: true, sort: (i + 1) * 10, created_at: new Date().toISOString() }));
     const names = ['Karim', 'Lena', 'Marco', 'Sarah'], gr = [null, 'Eigenverbrauch Team', 'Probe für Kunden', null, 'Kaputt / abgelaufen'];
     const rows = [], now = new Date();
-    for (let d = 0; d < 12; d++) {
+    for (let d = 1; d < 420; d++) {
       const day = new Date(now - d * 864e5);
-      for (let k = 0; k < 1 + (d * 7) % 4; k++) {
+      const season = [5, 5, 4, 3, 3, 2, 2, 2, 3, 3, 3, 3][day.getMonth()]; // Jänner–März mehr los
+      for (let k = 0; k < 1 + (d * 7) % season; k++) {
         const a = art[(d * 3 + k * 5) % art.length], t = new Date(day); t.setHours(8 + (k * 4 + d) % 13, (d * 17 + k * 11) % 60);
-        rows.push({ id: uuid(), tag: t.toLocaleDateString('sv'), artikel_id: a.id, artikel: a.name, menge: 1 + (d + k) % 3, einheit: a.einheit,
+        rows.push({ id: uuid(), tag: t.toLocaleDateString('sv'), artikel_id: a.id, artikel: a.name, menge: 1 + (d + k) % 2, einheit: a.einheit,
           mitarbeiter: names[(d + k) % names.length], grund: gr[(d + k * 2) % gr.length], notiz: (d + k) % 5 === 0 ? 'Geschmack Vanille' : null,
           erstellt_von: THEKE, created_at: t.toISOString() });
       }
@@ -40,6 +41,7 @@
     in(c, vs) { this.f.push(r => vs.includes(r[c])); return this; }
     order(c, o = {}) { this.ord.push([c, o.ascending !== false]); return this; }
     limit(n) { this.lim = n; return this; }
+    range(a, b) { this.off = a; this.lim = b - a + 1; return this; }
     maybeSingle() { this.single1 = 'maybe'; return this; }
     single() { this.single1 = 'one'; return this; }
     insert(v) { this.op = 'insert'; this.v = [].concat(v); return this; }
@@ -58,7 +60,7 @@
       if (this.op === 'select') {
         out = T.filter(match);
         for (const [c, asc] of this.ord.slice().reverse()) out.sort((a, b) => asc ? cmp(a[c], b[c]) : cmp(b[c], a[c]));
-        out = out.slice(0, this.lim);
+        out = out.slice(this.off || 0, (this.off || 0) + this.lim);
       } else if (this.op === 'insert' || this.op === 'upsert') {
         const key = this.t === 'done' ? 'key' : 'id';
         out = this.v.map(v => {
@@ -98,5 +100,5 @@
       };
     },
   };
-  console.info('[Vorschau] Supabase-Attrappe aktiv – Rolle:', role, '· Daten zurücksetzen: localStorage.removeItem("mock-db")');
+  console.info('[Vorschau] Supabase-Attrappe aktiv – Rolle:', role, '· Daten zurücksetzen: localStorage.removeItem("mock-db-v2")');
 })();
