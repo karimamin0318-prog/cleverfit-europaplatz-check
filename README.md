@@ -13,6 +13,7 @@ Aufgaben, Häkchen, Layout und Punkte liegen in **Supabase** (Projekt `cleverfit
 - Konten und Passwörter: Supabase-Dashboard → Authentication → Users. Registrieren ist gesperrt.
 - Datenbank-Setup: `supabase/setup.sql` (einmal im SQL Editor ausführen).
 - Ausbuchungsliste: zusätzlich `supabase/ausbuchung.sql` einmal im SQL Editor ausführen (Tabellen `ausbuch_artikel` + `ausbuchungen`).
+- Schutzregeln (Audit 12.12.2026): `supabase/migrations/20261213_audit.sql` einmal im SQL Editor ausführen, nach den anderen Skripten.
 - Backup: Admin → Verwaltung → Daten & Backup → „Datei herunterladen“ (Supabase gratis macht keine automatischen Backups).
 
 ## Theken-PC einrichten
