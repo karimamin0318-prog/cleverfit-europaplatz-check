@@ -68,3 +68,23 @@
   .sup { grid-template-columns: 1fr; }
   .sup-stock { justify-self: start; }
 }
+
+/* Übersicht: vier Kacheln mit Farbe, Null gedämpft; „Bestand unbekannt“ eigene Kachel */
+.sup-sum { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sup-sum .pane.now { box-shadow: inset 0 3px 0 var(--red), var(--elev); }
+.sup-sum .pane.soon, .sup-sum .pane.unk { box-shadow: inset 0 3px 0 var(--warn), var(--elev); }
+.sup-sum .pane.unk .big { color: var(--warn); }
+.sup-sum .pane.ok { box-shadow: inset 0 3px 0 var(--ok), var(--elev); }
+.sup-sum .pane .big.zero { color: var(--muted); opacity: .55; }
+.sup-sum .pane-k .sh { display: none; }
+.sup:not(.now):not(.soon) .sup-val input:placeholder-shown::placeholder { color: var(--warn); opacity: 1; }
+@media (max-width: 640px) {
+  .sup-sum { gap: 6px; }
+  .sup-sum .pane { padding: 10px 10px 12px; }
+  .sup-sum .pane-k .lg { display: none; } .sup-sum .pane-k .sh { display: inline; }
+  /* Zähler und „Nachgekauft“ in einer Zeile → kürzere Karten */
+  .sup { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
+  .sup-body { grid-column: 1 / -1; }
+  .sup-act { grid-column: auto; justify-self: end; }
+  body.admin .sup-act { grid-column: 1 / -1; justify-self: start; } /* mit „Bearbeiten“ zu breit für eine Zeile */
+}
