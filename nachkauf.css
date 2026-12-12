@@ -1,0 +1,65 @@
+/* Nachkauf: Verbrauchsmaterial mit Bestand, Intervall und Warnungen. Nutzt die Farben/Variablen aus styles.css. */
+:root { --amber: #f2b705; --amber-ink: #111; }
+
+/* Zahl am Menüpunkt */
+.tabs button { position: relative; }
+.nav-count { position: absolute; left: 26px; top: 6px; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center;
+  background: var(--red); color: #fff; font: 800 11px/1 var(--cond); font-style: normal; letter-spacing: .5px; border-radius: 9px; }
+.nav-count.soon { background: var(--amber); color: var(--amber-ink); }
+
+/* Dashboard-Warnleiste */
+.sup-alert { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 12px; padding: 9px 16px; border: 0; border-left: 6px solid var(--amber);
+  background: var(--card); color: var(--black); font: 600 15px Barlow, sans-serif; text-align: left; cursor: pointer; transition: background-color var(--t-fast); }
+.sup-alert:hover { background: var(--card2); }
+.sup-alert.now { border-left-color: var(--red); }
+.sup-alert .sa-k { flex: none; font: 900 14px var(--cond); letter-spacing: 1.6px; text-transform: uppercase; padding: 3px 8px; background: var(--amber); color: var(--amber-ink); }
+.sup-alert.now .sa-k { background: var(--red); color: #fff; }
+.sup-alert .sa-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sup-alert .sa-t b { font: 800 16px var(--cond); letter-spacing: .4px; text-transform: uppercase; }
+.sup-alert .sa-go { flex: none; font: 800 13px var(--cond); letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+
+/* Bereich „Nachkauf“ */
+.page-head > .row { align-items: center; }
+.sup-note { background: #fff3cd; color: #111; border-left: 6px solid var(--amber); padding: 10px 14px; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
+.sup-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.sup-sum .pane { border-top: 6px solid var(--line); }
+.sup-sum .pane.now { border-top-color: var(--red); }
+.sup-sum .pane.now .big { color: var(--red-text); }
+.sup-sum .pane.soon { border-top-color: var(--amber); }
+.badge.amber { background: var(--amber); color: var(--amber-ink); }
+
+.sup { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 18px; background: var(--card); padding: 12px 16px; border-left: 6px solid transparent; }
+.sup.soon { border-left-color: var(--amber); }
+.sup.now { border-left-color: var(--red); }
+.sup-name { font: 800 19px var(--cond); letter-spacing: .4px; text-transform: uppercase; }
+.sup .meta .badge { margin-bottom: 2px; }
+
+.sup-stock { display: flex; align-items: stretch; border: 1px solid var(--line); }
+.sup-step { width: 44px; min-height: 48px; border: 0; background: var(--card2); color: var(--black); font: 800 24px/1 var(--cond); cursor: pointer; transition: background-color var(--t-fast); }
+.sup-step:hover { background: var(--line); }
+.sup-val { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 4px; min-width: 70px; }
+.sup-val input { width: 64px; border: 0; background: transparent; color: inherit; text-align: center; font: 900 24px/1.1 var(--cond); padding: 0; -moz-appearance: textfield; appearance: textfield; }
+.sup-val input::-webkit-outer-spin-button, .sup-val input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sup-val input:focus { outline: 2px solid var(--red); outline-offset: 2px; }
+.sup-val small { font: 700 11px var(--cond); letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.sup.now .sup-val input { color: var(--red-text); }
+
+.sup-act { display: flex; gap: 8px; }
+.sup-act .btn { display: inline-flex; align-items: center; gap: 6px; }
+.sup-act .glyph, .page-head .btn .glyph { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+.page-head .btn { display: inline-flex; align-items: center; gap: 6px; }
+.btn[disabled] { opacity: .45; cursor: default; }
+.sup-help { margin-top: 14px; }
+#supEditForm .row .grow { flex: 1; }
+
+@media (max-width: 800px) {
+  .sup { grid-template-columns: minmax(0, 1fr) auto; }
+  .sup-act { grid-column: 1 / -1; }
+  .sup-alert .sa-go { display: none; }
+}
+@media (max-width: 640px) {
+  .page-head { flex-wrap: wrap; }
+  .sup-sum { gap: 8px; }
+  .sup { grid-template-columns: 1fr; }
+  .sup-stock { justify-self: start; }
+}
