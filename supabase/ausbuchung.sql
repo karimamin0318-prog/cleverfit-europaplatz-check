@@ -27,6 +27,9 @@ create table if not exists public.ausbuchungen (
   erstellt_von text default lower(auth.jwt() ->> 'email'),
   created_at timestamptz not null default now()
 );
+-- Symbol je Artikel (Schlüssel aus ausbuchung.js, z.B. syrup, shaker, coffee); leer = nach Namen raten
+alter table public.ausbuch_artikel add column if not exists icon text check (length(icon) <= 20);
+
 create index if not exists ausbuchungen_tag_idx on public.ausbuchungen (tag desc, created_at desc);
 
 alter table public.ausbuch_artikel enable row level security;
@@ -61,15 +64,15 @@ create policy "ausbuchung aendern" on public.ausbuchungen for update to authenti
 create policy "ausbuchung loeschen" on public.ausbuchungen for delete to authenticated
   using (public.is_admin() or (erstellt_von = lower(auth.jwt() ->> 'email') and created_at > now() - interval '12 hours'));
 
--- Startliste (bestehende Artikel bleiben unverändert)
-insert into public.ausbuch_artikel (name, einheit, sort) values
-  ('Natural Power Syrup', 'Stk.', 10),
-  ('Body Lab Syrup', 'Stk.', 20),
-  ('Body Lab Whey Protein', 'Stk.', 30),
-  ('Body Lab Complex Protein', 'Stk.', 40),
-  ('Kaffee', 'Stk.', 50),
-  ('Espresso', 'Stk.', 60),
-  ('Barista', 'Stk.', 70)
+-- Startliste, sortiert nach Häufigkeit (Sirups, Proteine, Kaffee); bestehende Artikel bleiben unverändert
+insert into public.ausbuch_artikel (name, einheit, sort, icon) values
+  ('Natural Power Syrup', 'Stk.', 10, 'syrup'),
+  ('Body Lab Syrup', 'Stk.', 20, 'syrup'),
+  ('Body Lab Whey Protein', 'Stk.', 30, 'shaker'),
+  ('Body Lab Complex Protein', 'Stk.', 40, 'tub'),
+  ('Kaffee', 'Stk.', 50, 'coffee'),
+  ('Espresso', 'Stk.', 60, 'espresso'),
+  ('Barista', 'Stk.', 70, 'milk')
 on conflict (name) do nothing;
 
 -- Live-Abgleich zwischen Geräten
