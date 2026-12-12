@@ -12,6 +12,7 @@ Aufgaben, Häkchen, Layout und Punkte liegen in **Supabase** (Projekt `cleverfit
 - **Admins** (Tabelle `admins`): dürfen Aufgaben und Layout ändern – zu Hause direkt, an der Theke über „Admin“.
 - Konten und Passwörter: Supabase-Dashboard → Authentication → Users. Registrieren ist gesperrt.
 - Datenbank-Setup: `supabase/setup.sql` (einmal im SQL Editor ausführen).
+- Ausbuchungsliste: zusätzlich `supabase/ausbuchung.sql` einmal im SQL Editor ausführen (Tabellen `ausbuch_artikel` + `ausbuchungen`).
 - Backup: Admin → Verwaltung → Daten & Backup → „Datei herunterladen“ (Supabase gratis macht keine automatischen Backups).
 
 ## Theken-PC einrichten
@@ -22,3 +23,7 @@ Aufgaben, Häkchen, Layout und Punkte liegen in **Supabase** (Projekt `cleverfit
 ## Mitarbeiten
 Reine HTML/CSS/JS-Dateien ohne Build: `index.html`, `styles.css`, `app.js`.
 Änderungen auf `main` sind nach ca. 1 Minute live. Vor größeren Änderungen ein Backup ziehen.
+
+## Lokale Vorschau ohne Datenbank
+`python dev/serve.py` → http://localhost:8767 (Admin-Konto) bzw. http://localhost:8767/?rolle=theke.
+Ersetzt nur in der Vorschau Supabase durch eine Attrappe im Browser-Speicher mit Beispieldaten; die echte Datenbank wird nicht berührt.
