@@ -61,7 +61,8 @@ dialog label > .ui-pick, .field > .ui-pick { margin-top: 6px; }
 @media (pointer: coarse) { .ui-opt { min-height: 46px; padding-top: 12px; padding-bottom: 12px; } }
 
 /* --- Kalender --- */
-.ui-pop.cal .ui-body { width: 304px; max-width: calc(100vw - 16px); padding: 12px 12px 8px; overflow-y: auto; }
+.ui-pop.cal .ui-body { width: 304px; max-width: calc(100vw - 16px); padding: 12px 12px 8px; overflow: hidden; }
+.ui-pop.cal .ui-panel { max-height: none; overscroll-behavior: contain; }
 .ui-cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .ui-nav { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; background: transparent; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; transition: background-color var(--t-fast), border-color var(--t-fast); }
 .ui-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

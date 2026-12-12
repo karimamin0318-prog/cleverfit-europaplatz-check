@@ -58,6 +58,7 @@
     el.addEventListener('change', ui.sync);
     el.addEventListener('focus', () => trigger.focus({ preventScroll: true })); // Label-Klick, Formularprüfung, App-Fokus → Auslöser
     el.addEventListener('invalid', () => { wrap.classList.add('invalid'); });
+    if (isDate) el.addEventListener('click', e => e.preventDefault()); // nie den Chrome-Kalender öffnen
     if (el.form && !el.form._uiReset) { el.form._uiReset = true; el.form.addEventListener('reset', () => setTimeout(() => el.form.querySelectorAll('.ui-native').forEach(n => n._ui?.sync()))); }
     trigger.addEventListener('click', () => (open?.ui === ui ? close(true) : show(ui)));
     trigger.addEventListener('keydown', e => onTriggerKey(e, ui));
@@ -131,10 +132,17 @@
     pop.style.maxHeight = '';
     const below = vh - r.bottom - gap - edge, above = r.top - gap - edge;
     const ph = pop.offsetHeight, pw = pop.offsetWidth;
-    const down = ph <= below || below >= above;
-    pop.style.maxHeight = Math.max(160, down ? below : above) + 'px';
-    const h = Math.min(ph, parseFloat(pop.style.maxHeight));
-    pop.style.top = (down ? r.bottom + gap : Math.max(edge, r.top - gap - h)) + 'px';
+    const down = ph <= below || (below >= above && !(ui.isDate && ph <= above));
+    let top;
+    if (ui.isDate) { // Kalender nie abschneiden (keine Scrollleiste): notfalls in den Bildschirm schieben
+      top = down ? r.bottom + gap : r.top - gap - ph;
+      top = Math.max(edge, Math.min(top, vh - ph - edge));
+    } else {
+      pop.style.maxHeight = Math.max(160, down ? below : above) + 'px';
+      const h = Math.min(ph, parseFloat(pop.style.maxHeight));
+      top = down ? r.bottom + gap : Math.max(edge, r.top - gap - h);
+    }
+    pop.style.top = top + 'px';
     pop.style.left = Math.max(edge, Math.min(r.left, vw - pw - edge)) + 'px';
     pop.classList.toggle('up', !down);
   }
@@ -352,6 +360,25 @@
     if (a === 'clear') { const ch = st.ui.el.value !== ''; st.busy = true; st.ui.el.value = ''; close(true); if (ch) fire(st.ui.el); }
   }
 
+  // Mausrad im Kalender: runter = nächster Monat, rauf = voriger (in der Monatsübersicht: Jahre)
+  let wheelT = 0, wheelSum = 0;
+  document.addEventListener('wheel', e => {
+    const st = open; if (!st?.ui.isDate || !st.panel.contains(e.target)) return;
+    e.preventDefault();
+    wheelSum += e.deltaY;
+    if (Math.abs(wheelSum) < 40 || Date.now() - wheelT < 220) return;
+    const dir = wheelSum > 0 ? 1 : -1; wheelSum = 0; wheelT = Date.now();
+    st.focus = addMonths(st.focus, st.mode === 'months' ? dir * 12 : dir);
+    renderCal(st);
+    if (st.mode === 'days') focusDay(st);
+    place(st);
+  }, { passive: false });
+  // Klick auf die Beschriftung: nicht den Browser-Kalender öffnen, sondern nur den eigenen Auslöser fokussieren
+  document.addEventListener('click', e => {
+    const l = e.target.closest?.('label'); if (!l || e.target.closest('.ui-pick, .ui-pop')) return;
+    const c = l.control; if (!c?._ui) return;
+    e.preventDefault(); c._ui.trigger.focus();
+  }, true);
   document.addEventListener('mousemove', e => {
     const o = open && !open.ui.isDate && e.target.closest?.('.ui-opt:not([aria-disabled])');
     if (o && +o.dataset.i !== open.act) { open.act = +o.dataset.i; mark(open); }
