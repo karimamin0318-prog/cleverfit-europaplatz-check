@@ -438,7 +438,7 @@ view.addEventListener('submit', async e => {
 });
 // Suchfeld behält beim Neuzeichnen (Tippen, minütliches Auffrischen) Fokus und Cursor
 let focusKey = null, caret = 0;
-document.addEventListener('focusin', e => { focusKey = view.contains(e.target) && e.target.dataset?.abf || null; });
+document.addEventListener('focusin', e => { const t = e.target.closest?.('.ui-pick')?.querySelector('.ui-native') || e.target; focusKey = view.contains(t) && t.dataset?.abf || null; }); // eigenes Menü: Feld dahinter zählt
 document.addEventListener('pointerdown', e => { if (!e.target.closest?.('[data-abf]')) focusKey = null; }, true); // woanders hingetippt
 new MutationObserver(() => {
   if (ui.tab !== 'ausbuchung' || !focusKey || view.contains(document.activeElement)) return;

@@ -1,0 +1,155 @@
+/* Einheitliche Auswahl-Menüs und Kalender (ui-picker.js). Nutzt nur die Tokens aus styles.css. */
+
+/* --- Auslöser: sieht überall gleich aus --- */
+.ui-pick { position: relative; display: inline-block; vertical-align: middle; min-width: 140px; max-width: 100%; }
+:is(dialog label, .field, .ed-form, td, .admin-sec label) > .ui-pick { display: block; width: 100%; }
+dialog label > .ui-pick, .field > .ui-pick { margin-top: 6px; }
+.ed-form label > .ui-pick { margin-top: 4px; }
+.ui-pick > .ui-native { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+
+.ui-trigger { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 10px 0 12px; background: var(--card); color: var(--black); border: 1px solid var(--line-strong); border-radius: var(--r-sm); font: 500 15px/1.25 var(--font); letter-spacing: 0; text-transform: none; text-align: left; cursor: pointer; transition: border-color var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast); }
+.ui-trigger:hover:not(:disabled) { border-color: var(--muted); }
+.ui-trigger:focus-visible, .ui-pick.open .ui-trigger { outline: none; border-color: var(--red); box-shadow: var(--focus); }
+.ui-trigger:disabled { opacity: .55; cursor: not-allowed; }
+.ui-val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-pick.empty .ui-val { color: var(--muted); }
+.ui-ico { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--t-fast) var(--ease), stroke var(--t-fast); }
+.ui-select.open .ui-ico { transform: rotate(180deg); stroke: var(--red); }
+.ui-date.open .ui-ico { stroke: var(--red); }
+.ui-pick.invalid .ui-trigger { border-color: var(--red); }
+
+/* Platzbezogene Größen */
+.ab-filters .ui-trigger { min-height: 38px; }
+.ab-month .ui-pick { min-width: 170px; }
+.ab-month .ui-trigger { font-weight: 600; }
+.tgrp-b .ui-pick { min-width: 84px; }
+.tgrp-b .ui-trigger, .chk .ui-trigger { min-height: 34px; padding: 0 8px 0 10px; font-size: 13px; }
+.chk .ui-pick { min-width: 110px; }
+.ab-manage .ab-ic .ui-pick, .ab-manage td .ui-pick { min-width: 120px; }
+.row > label > .ui-date { min-width: 150px; }
+@media (pointer: coarse) { .ui-trigger { min-height: 44px; } }
+
+/* --- Aufklapp-Fläche (gemeinsam für Menü und Kalender) --- */
+.ui-pop { position: fixed; inset: auto; top: 0; left: 0; z-index: 1000; margin: 0; padding: 0; border: 0; background: transparent; color: var(--black); overflow: visible; display: flex; flex-direction: column; max-width: min(420px, calc(100vw - 16px)); font: 400 var(--fs)/1.4 var(--font); }
+.ui-pop:popover-open, .ui-pop:not([popover]) { display: flex; }
+.ui-panel { display: flex; flex-direction: column; min-height: 0; max-height: inherit; background: var(--card); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--line-strong), 0 18px 48px rgba(0,0,0,.22); overflow: hidden; animation: ui-in var(--t-fast) var(--ease); transform-origin: top left; }
+.ui-pop.up .ui-panel { transform-origin: bottom left; }
+:root[data-theme="dark"] .ui-panel { background: var(--card2); box-shadow: 0 0 0 1px var(--line-strong), 0 18px 48px rgba(0,0,0,.6); }
+@keyframes ui-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.ui-pop.up .ui-panel { animation-name: ui-in-up; }
+@keyframes ui-in-up { from { opacity: 0; transform: translateY(4px) scale(.98); } }
+.ui-body { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.ui-pop button { font: inherit; color: inherit; }
+
+/* --- Menü --- */
+.ui-search { position: relative; flex: none; padding: 8px 8px 6px; border-bottom: 1px solid var(--line); }
+.ui-search svg { position: absolute; left: 19px; top: 50%; width: 16px; height: 16px; margin-top: 1px; transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.ui-pop .ui-search input { display: block; width: 100%; min-height: 38px; margin: 0; padding: 6px 10px 6px 34px; background: var(--bg); color: var(--black); border: 1px solid transparent; border-radius: var(--r-sm); font: 500 15px var(--font); box-shadow: none; }
+.ui-pop .ui-search input:focus { outline: none; border-color: var(--red); box-shadow: var(--focus); }
+.ui-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
+.ui-opt { display: flex; align-items: flex-start; gap: 8px; min-height: 38px; padding: 9px 12px 9px 8px; border-radius: var(--r-sm); cursor: pointer; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; user-select: none; -webkit-user-select: none; }
+.ui-opt > span { flex: 1; min-width: 0; }
+.ui-check { flex: none; width: 18px; height: 18px; margin-top: 1px; fill: none; stroke: var(--red); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.ui-opt.sel { font-weight: 700; }
+.ui-opt.sel .ui-check { visibility: visible; }
+.ui-opt.act { background: var(--card2); }
+:root[data-theme="dark"] .ui-opt.act { background: rgba(255,255,255,.07); }
+.ui-opt.sel.act { background: var(--red-tint); }
+.ui-opt[aria-disabled] { opacity: .45; cursor: default; }
+.ui-group { padding: 10px 12px 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
+.ui-none { padding: 14px 12px; color: var(--muted); font-size: var(--fs-sm); }
+@media (pointer: coarse) { .ui-opt { min-height: 46px; padding-top: 12px; padding-bottom: 12px; } }
+
+/* --- Kalender --- */
+.ui-pop.cal .ui-body { width: 304px; max-width: calc(100vw - 16px); padding: 12px 12px 8px; overflow: hidden; }
+.ui-pop.cal .ui-panel { max-height: none; overscroll-behavior: contain; }
+.ui-cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.ui-nav { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; background: transparent; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; transition: background-color var(--t-fast), border-color var(--t-fast); }
+.ui-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ui-nav:hover { background: var(--card2); border-color: var(--line-strong); }
+.ui-cal-title { flex: 1; min-height: 36px; padding: 0 8px; background: transparent; border: 0; border-radius: var(--r); font-weight: 700 !important; font-size: var(--fs-md) !important; cursor: pointer; transition: background-color var(--t-fast); }
+.ui-cal-title span { color: var(--muted); font-weight: 500; }
+.ui-cal-title:hover { background: var(--card2); }
+.ui-grid { display: grid; gap: 2px; }
+.ui-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.ui-wd span { padding: 4px 0 6px; text-align: center; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.ui-wd span.we { color: var(--red-text); opacity: .8; }
+.ui-day { position: relative; height: 38px; padding: 0; background: transparent; border: 0; border-radius: var(--r); font-weight: 500 !important; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--t-fast), color var(--t-fast); }
+.ui-day:hover { background: var(--card2); }
+:root[data-theme="dark"] .ui-day:hover, :root[data-theme="dark"] .ui-nav:hover, :root[data-theme="dark"] .ui-cal-title:hover { background: rgba(255,255,255,.07); }
+.ui-day.out { color: var(--muted); opacity: .55; }
+.ui-day.today { box-shadow: inset 0 0 0 1.5px var(--red); color: var(--red-text); font-weight: 700 !important; }
+.ui-day.sel, .ui-day.sel:hover { background: var(--red); color: #fff; box-shadow: none; font-weight: 700 !important; opacity: 1; }
+.ui-day[aria-disabled] { opacity: .28; cursor: not-allowed; background: transparent !important; }
+.ui-day:focus-visible, .ui-nav:focus-visible, .ui-cal-title:focus-visible, .ui-months button:focus-visible, .ui-link:focus-visible, .ui-x:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+.ui-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 0 6px; }
+.ui-months button { height: 46px; background: transparent; border: 1px solid var(--line); border-radius: var(--r); font-weight: 600 !important; text-transform: capitalize; cursor: pointer; transition: background-color var(--t-fast), border-color var(--t-fast); }
+.ui-months button:hover { background: var(--card2); }
+.ui-months button.today { border-color: var(--red); color: var(--red-text); }
+.ui-months button.cur { background: var(--red); border-color: var(--red); color: #fff; }
+.ui-months button:disabled { opacity: .3; cursor: not-allowed; }
+.ui-cal-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.ui-link { min-height: 34px; padding: 0 12px; background: transparent; border: 0; border-radius: var(--r-sm); color: var(--red-text) !important; font-weight: 600 !important; cursor: pointer; transition: background-color var(--t-fast); }
+.ui-link.muted { color: var(--muted) !important; }
+.ui-link:hover:not(:disabled) { background: var(--card2); }
+.ui-link:disabled { opacity: .4; cursor: not-allowed; }
+@media (pointer: coarse) { .ui-day { height: 44px; } .ui-nav { width: 44px; height: 44px; } }
+
+/* --- Handy: als Blatt von unten --- */
+.ui-pop.sheet { inset: 0; max-width: none; max-height: none; width: 100%; height: 100%; justify-content: flex-end; background: rgba(10,10,12,.5); animation: ui-fade var(--t-fast) ease; }
+@keyframes ui-fade { from { opacity: 0; } }
+.ui-pop.sheet .ui-panel { max-height: 78vh; border-radius: var(--r-xl) var(--r-xl) 0 0; padding-bottom: env(safe-area-inset-bottom); animation: ui-up var(--t) var(--ease); }
+@keyframes ui-up { from { transform: translateY(40px); opacity: .4; } }
+.ui-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 12px 10px 18px; border-bottom: 1px solid var(--line); }
+.ui-sheet-head b { font-size: var(--fs-md); font-weight: 700; }
+.ui-x { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; background: var(--card2); border: 0; border-radius: var(--r-pill); font-size: 22px !important; line-height: 1; cursor: pointer; }
+.ui-pop.sheet .ui-opt { min-height: 48px; padding-top: 13px; padding-bottom: 13px; font-size: var(--fs-md); }
+.ui-pop.sheet.cal .ui-body { width: 100%; max-width: 420px; align-self: center; padding: 14px 16px 12px; }
+.ui-pop.sheet .ui-day { height: 46px; }
+
+/* --- Scrollleisten: überall gleich, schmale Pille ohne Pfeile, passt zu Hell/Dunkel --- */
+@supports selector(::-webkit-scrollbar) {
+  /* Chrome/Edge/Safari: eigene Form. scrollbar-width/-color würden das abschalten, daher zurücksetzen */
+  *, .side { scrollbar-width: auto; scrollbar-color: auto; }
+  ::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  ::-webkit-scrollbar-thumb { min-height: 40px; background: var(--line-strong); background-clip: padding-box; border: 3px solid transparent; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+  ::-webkit-scrollbar-thumb:active { background-color: var(--red); }
+  .side::-webkit-scrollbar-thumb { background-color: #2c2c32; }
+  .side::-webkit-scrollbar-thumb:hover { background-color: #4a4a52; }
+  .ui-list::-webkit-scrollbar { width: 10px; }
+}
+@supports not selector(::-webkit-scrollbar) { /* Firefox */
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .side { scrollbar-color: #2c2c32 transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) { .ui-panel, .ui-pop.sheet, .ui-pop.sheet .ui-panel { animation: none; } .ui-ico { transition: none; } }
+@media print { .ui-pop { display: none !important; } .ui-trigger { border: 0; padding: 0; min-height: 0; } .ui-ico { display: none; } }
+
+/* --- Zahlenfelder: eigene Pfeile statt Browser-Pfeilen --- */
+.ui-num { position: relative; display: inline-block; vertical-align: middle; max-width: 100%; }
+:is(dialog label, .field, .ed-form, .admin-sec label) > .ui-num { display: block; width: 100%; }
+dialog label > .ui-num, .field > .ui-num { margin-top: 6px; }
+.ed-form label > .ui-num { margin-top: 4px; }
+.ui-num > input { margin-top: 0 !important; width: 100%; padding-right: 38px !important; -moz-appearance: textfield; appearance: textfield; }
+.ui-num > input::-webkit-outer-spin-button, .ui-num > input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ui-num-btns { position: absolute; top: 4px; bottom: 4px; right: 4px; display: flex; flex-direction: column; gap: 2px; width: 28px; }
+.ui-num-btns button { flex: 1; display: grid; place-items: center; min-height: 0; padding: 0; background: transparent; border: 0; border-radius: var(--r-xs, 4px); color: var(--muted); cursor: pointer; transition: background-color var(--t-fast), color var(--t-fast); }
+.ui-num-btns button:hover { background: var(--card2); color: var(--black); }
+:root[data-theme="dark"] .ui-num-btns button:hover { background: rgba(255,255,255,.08); }
+.ui-num-btns button:active { background: var(--red-tint); color: var(--red-text); }
+.ui-num-btns .ui-ico { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2.4; }
+.ui-num-btns button:first-child .ui-ico { transform: rotate(180deg); }
+.ui-num:focus-within .ui-num-btns button { color: var(--black); }
+.ui-num:has(input:disabled) .ui-num-btns { opacity: .4; pointer-events: none; }
+/* Handy/Touch: zwei große Tasten nebeneinander (runter links, rauf rechts) */
+@media (pointer: coarse) {
+  .ui-num > input { padding-right: 94px !important; }
+  .ui-num-btns { flex-direction: row-reverse; gap: 4px; width: 86px; }
+  .ui-num-btns button { background: var(--card2); border-radius: var(--r-sm); }
+  .ui-num-btns .ui-ico { width: 18px; height: 18px; }
+}
+@media print { .ui-num-btns { display: none; } }
