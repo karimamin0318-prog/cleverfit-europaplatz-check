@@ -1,0 +1,86 @@
+/* Ausbuchungsliste – nutzt die Grundbausteine aus styles.css (btn, pane, admin-sec, list, meta) */
+.ab-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin-bottom: 18px; }
+.ab-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 76px; padding: 12px 40px 12px 14px;
+  background: var(--card); color: var(--black); border: 0; border-left: 5px solid var(--black); text-align: left; cursor: pointer;
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.ab-tile:hover, .ab-tile:focus-visible { background: var(--card2); border-left-color: var(--red); }
+.ab-tile:active { transform: translateY(1px); }
+.ab-tile.other { border-left-color: var(--line); }
+.ab-tile-n { font: 800 18px/1.1 var(--cond); letter-spacing: .4px; text-transform: uppercase; }
+.ab-tile-k { font-size: 13px; color: var(--muted); }
+.ab-plus { position: absolute; right: 10px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 26px; height: 26px; background: var(--red); color: #fff; }
+.ab-plus .glyph { width: 16px; height: 16px; stroke-width: 2.4; }
+.ab-tile .glyph, .ab-filters .glyph, .page-head .glyph, .ab-manage .glyph { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+.ab-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; padding: 10px 12px; background: var(--card); }
+.ab-filters .grow { flex: 1; }
+.ab-filters select, .ab-filters input { min-height: 38px; padding: 6px 8px; background: var(--card); color: inherit; border: 1px solid var(--line); border-radius: 0; }
+.ab-filters input[type=search] { min-width: 200px; }
+.ab-month { display: flex; align-items: center; gap: 6px; margin-right: 6px; }
+.ab-month b { min-width: 140px; text-align: center; font: 800 18px var(--cond); letter-spacing: 1px; text-transform: uppercase; }
+.ab-month .btn { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-color: var(--line); }
+.ab-month .btn .glyph, .ab-manage td .btn .glyph { margin: 0; }
+.ab-filters .btn.ghost { border-color: var(--line); }
+.ab-filters .btn.ghost:hover, .ab-month .btn:hover:not(:disabled) { border-color: var(--black); }
+.btn:disabled { opacity: .35; cursor: default; }
+
+.ab-grid { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 900px) { .ab-grid { grid-template-columns: minmax(0, 1fr) 300px; } .ab-sum { position: sticky; top: 16px; } }
+.ab-days { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.ab-day-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; padding-left: 12px; border-left: 5px solid var(--red); }
+.ab-day-h b { font: 900 20px var(--cond); letter-spacing: .8px; text-transform: uppercase; }
+.ab-day-h span { color: var(--muted); font-weight: 600; }
+.ab-day-h .grow { flex: 1; }
+.ab-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; background: var(--card); padding: 10px 14px 10px 0; }
+.ab-qty { display: flex; flex-direction: column; align-items: center; line-height: 1; border-right: 1px solid var(--line); padding: 4px 0; }
+.ab-qty b { font: 900 26px var(--cond); font-variant-numeric: tabular-nums; }
+.ab-qty small { font: 700 11px var(--cond); letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+.ab-body .meta i { font-style: normal; color: var(--black); opacity: .8; }
+.ab-time { font: 700 15px var(--cond); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ab-del { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-color: var(--line) !important; color: var(--muted); }
+.ab-del:hover { color: var(--red-text); border-color: var(--red) !important; }
+.ab-del .glyph { margin: 0; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.ab-del-ph { width: 38px; }
+.ab-row.ab-new { animation: ab-new var(--t-slow) var(--ease); }
+@keyframes ab-new { from { background: color-mix(in srgb, var(--red) 18%, var(--card)); } }
+
+.ab-sum { gap: 4px; }
+.ab-sum .big { font: 900 40px/1 var(--cond); margin: 4px 0 8px; }
+.ab-sum .big small { font-size: 16px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.ab-sum table { width: 100%; border-collapse: collapse; }
+.ab-sum td { padding: 7px 0; border-top: 1px solid var(--line); font-weight: 600; }
+.ab-sum td.n { text-align: right; font: 800 18px var(--cond); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ab-sum td small { color: var(--muted); font-size: 12px; }
+
+.ab-manage table td { padding: 8px 20px; }
+.ab-manage td:first-child { width: 55%; }
+.ab-manage td input { width: 100%; }
+.ab-manage .ab-unit input, .ab-add .ab-unit { max-width: 120px; }
+.ab-manage tr.off td:first-child input { color: var(--muted); text-decoration: line-through; }
+.ab-manage td .btn[data-abmove] { width: 32px; height: 32px; padding: 0; display: inline-grid; place-items: center; vertical-align: middle; }
+.ab-add { margin-top: 14px; }
+.ab-add label { font-size: 14px; font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
+
+#abDlg .ab-unit { max-width: 110px; }
+.ab-step { display: flex; margin-top: 4px; }
+.ab-step input { margin: 0 !important; text-align: center; font-weight: 700; min-width: 0; }
+.ab-step button { flex: none; width: 42px; border: 1px solid var(--line); background: var(--card2); color: var(--black); font: 800 20px var(--cond); cursor: pointer; }
+.ab-step button:hover { background: var(--line); }
+
+.ab-print-head { display: none; }
+@media (max-width: 640px) {
+  .ab-row { grid-template-columns: 54px minmax(0, 1fr) auto; }
+  .ab-time { display: none; }
+  .ab-filters input[type=search] { min-width: 0; flex: 1; }
+}
+@media print {
+  .side, .cloud-bar, .ab-tiles, .ab-filters, .page-head, .ab-manage, .ab-del, .ab-del-ph { display: none !important; }
+  body { background: #fff; color: #000; display: block; }
+  main { max-width: none; padding: 0; }
+  .ab-print-head { display: flex; justify-content: space-between; order: -1; margin-bottom: 12px; font: 800 18px var(--cond); text-transform: uppercase; }
+  .ab-print-head span { font-weight: 600; font-size: 13px; }
+  #view:has(.ab-print-head) { display: flex; flex-direction: column; }
+  .ab-grid { grid-template-columns: 1fr 220px; }
+  .ab-row, .ab-sum, .pane { background: #fff; border-bottom: 1px solid #ccc; break-inside: avoid; }
+  .ab-sum { position: static; }
+}
