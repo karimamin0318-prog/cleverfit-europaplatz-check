@@ -15,10 +15,14 @@ Web-App für die Schicht- und Studio-Checks im Clever Fit Europaplatz. Reines HT
   - Das Supabase-Skript vom CDN wird mit Prüfsumme geladen.
   - PIN-Reste im Backup sind entfernt.
 
+## In Arbeit
+- Look v2 („Clean“) auf Branch `claude/project-thread-x8xrus`, noch nicht in `main`: nur `styles.css`. Tokens oben in `:root` (Farben, `--r*` Ecken, `--sp-*` Abstände, `--shadow*`, `--elev`). Neue Bereiche nutzen `.card`, `.btn`, `.badge`, `.field`, `.seg`, `.list`/`.task`. Vergleichs-PDF liegt in den Projektdateien unter `look-redesign/`.
+
 ## Regeln für dieses Projekt
 - Jeder Schritt ist ein eigener Commit. Push und Merge nur auf ausdrückliche Anweisung von Karim.
 - Erst lokal prüfen, dann committen.
 - Animationen einheitlich: 0,18 s / 0,3 s / 0,5 s.
+- Schmale Versalien (Barlow Condensed) nur für Logo, Uhr, große Zahlen und die rote „Als Nächstes“-Tafel; sonst Barlow in Satzschreibung.
 - Kein Neuladen beim Abhaken, beim Punkte-Schalter oder beim Klick auf den gleichen Tab. Die Scrollposition bleibt, kein weißer Flash.
 - „Drehen 90°“ wird erst nach dem Online-Gehen gespeichert, weil es sofort auf allen Geräten wirkt.
 
